@@ -114,6 +114,30 @@ public class CoinGeckoTest {
         assertTrue(rates.isEmpty());
     }
 
+    /**
+     * Hits the real CoinGecko API. Run manually to verify the endpoint contract hasn't changed.
+     * Ignored by default so CI doesn't depend on an external service.
+     */
+    @org.junit.Ignore("Requires live CoinGecko API access")
+    @Test
+    public void liveApiReturnsValidUsdcRate() {
+        CoinGecko provider = new CoinGecko();
+        Set<ExchangeRate> rates = provider.doGet();
+
+        assertFalse("Expected at least one rate from CoinGecko", rates.isEmpty());
+        ExchangeRate usdcRate = null;
+        for (ExchangeRate rate : rates) {
+            if ("USDC".equals(rate.getCurrency())) {
+                usdcRate = rate;
+                break;
+            }
+        }
+        assertNotNull("USDC rate should be present", usdcRate);
+        assertTrue("USDC rate should be positive", usdcRate.getPrice() > 0);
+        assertTrue("USDC rate should be less than 1 BTC", usdcRate.getPrice() < 1.0);
+        assertTrue("USDC rate should be reasonable (> 1e-7)", usdcRate.getPrice() > 1e-7);
+    }
+
     private static Map<String, Map<String, Double>> buildResponse(String cgId, Double price) {
         Map<String, Double> btcPrices = new HashMap<>();
         btcPrices.put(cgId, price);
